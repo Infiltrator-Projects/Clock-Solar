@@ -29,7 +29,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh api --paginate "repos/$REPO/git/refs/tags/archive/branch-retirement-20261111" --jq '.[].ref' | while IFS= read -r ref; do
+          gh api --paginate "repos/$REPO/git/refs/tags/archive/branch-retirement-20261111" --template '{{range .}}{{println .ref}}{{end}}' | while IFS= read -r ref; do
             case "$ref" in refs/tags/archive/branch-retirement-20261111/*) ;; *) echo "unexpected ref: $ref"; exit 1;; esac
             gh api --method DELETE "repos/$REPO/git/$ref"
             printf 'Retired archive tag: %s\n' "$ref"
