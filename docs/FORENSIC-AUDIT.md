@@ -1,22 +1,30 @@
-# Apparent Solar Clock: forensic audit, 27 October 2026
+# Review of Apparent Solar Clock 1.0.12
 
-The provider was built and exercised independently on Linux x86-64 with GCC 13, GLib 2.80 and ICU 74.2 where applicable. Compilation, ABI integrity, model conformance and historical authority are separate findings.
+The [original README](https://github.com/Infiltrator-Projects/Clock-Solar/blob/71d414af69ca32457f36dfa4aca2673f961c0927/README.md), [C source](https://github.com/Infiltrator-Projects/Clock-Solar/blob/71d414af69ca32457f36dfa4aca2673f961c0927/src/provider.c), [prior audit](https://github.com/Infiltrator-Projects/Clock-Solar/blob/71d414af69ca32457f36dfa4aca2673f961c0927/FORENSIC-AUDIT.json) and published portable package establish the baseline. The release keeps the interface, the installed file names and the original regression data.
 
-`make check` runs 84 baseline regression cases plus 80 independently sourced model fixtures. Calendar providers also check the failure-output contract. The broader audit used the counts and limits in [FORENSIC-AUDIT.json](../FORENSIC-AUDIT.json).
+## Behaviour
 
-## Corrections
+The original formatter passed the sampled comparisons, including the leap-year correction already present in 1.0.12. Two scheduling errors were reproducible in the released package.
 
-- NOAA fractional-year phase now uses 366 days in leap years.
+| Independent check | 1.0.12 failures | 1.0.13 failures |
+| --- | ---: | ---: |
+| Year boundaries, 800 targeted cases | 227 | 0 |
+| Last representable timestamps, 10 cases | 3 | 0 |
 
-## Accuracy boundaries and unresolved findings
+At `2023-12-31T23:59:59.999Z`, longitude `0.6698938370447249° E` and seconds hidden, the first change is **1 ms** away. The C clock returned **60,039 ms**. Its binary search assumed that once the text changed it stayed different for the rest of the search. At the switch between years with 365 and 366 days this assumption fails. The C++ timer splits the search at midnight on 1 January. It measures the old and new readings numerically, avoiding repeated text formatting.
 
-- Numerical model/reconstruction, not an exact historical observing practice or precision ephemeris. See the measured astronomy errors in the full audit.
-- Finite sampled checks establish only the stated model/ranges. They do not certify every historical region, all translations, every host ICU/CLDR release, or another operating system/architecture.
+The former timer also rejected a request if its fixed look-ahead extended beyond the signed timestamp limit. A valid change could still fall inside the reachable part. The new timer clips its search to that part and writes the delay only on success. See the [derivation](MODEL.md#finding-the-next-visible-change).
 
-## Provenance and reproducibility
+The sample counts above are targeted regression cases. They give no estimate of how frequently users encounter these faults.
 
-The original Common 1.19.78 source remains unchanged. Source-manifest hashes describe the initial extraction; subsequent corrections are recorded by Git and this audit. Original copy-comparison results are historical evidence of the extraction, not a claim that corrected code remains behavior-identical to Common.
+## Verification gap
 
-8 baseline observations changed following documented corrections. Independent model/contract fixtures cover those bug classes.
+Running `make audit-authorities` on 1.0.12 reported **0 native fixture checks passed** and exited successfully. Its ordinary `make check` ran 164 fixtures. The new audit runs those fixtures, the contract checks and an independent non-empty model sweep. No live external ephemeris or service is involved.
 
-Relevant authorities: [calendrical](https://reingold.co/calendars.shtml), [convertdate](https://convertdate.readthedocs.io/), [ICU](https://unicode-org.github.io/icu/userguide/datetime/calendar/), [NOAA](https://gml.noaa.gov/grad/solcalc/solareqns.PDF), [USNO](https://aa.usno.navy.mil/faq/GAST), [NAOJ](https://eco.mtk.nao.ac.jp/koyomi/wiki/C7F6CCC02FCCEBCCC0A4C8C6FCCAEB.html), [BWC](https://bahai-library.com/pdf/uhj/uhj_bahai_dates_172-221.pdf), [HKO](https://www.hko.gov.hk/en/gts/time/conversion.htm), [KASI](https://astro.kasi.re.kr/life/pageView/5?search_year=2017&search_month=02&search_dp=1&search_check=G), [HijriDate](https://hijridate.readthedocs.io/en/stable/background.html), [Persian](https://github.com/unicode-org/icu/blob/main/icu4c/source/i18n/persncal.cpp).
+The independent reference uses the host UTC calendar and long-double library sine and cosine applied directly to the NOAA expression. It tests the reading immediately before the reported millisecond and at that millisecond. The cycle suite samples each of the 146,097 days from 2000 through 2399, varying the time and longitude and including ±180°. A separate millisecond scan checks the two New Year transitions around 2024 at 200 starting times, at both precisions. Ten more scans check the final reachable instants. This tests implementation fidelity to the formula. It does not quantify astronomical error.
+
+## Delivery
+
+The old source record described an earlier copy of Common. Current provenance is recorded in [SOURCE.md](../SOURCE.md). The package contains only the clock and the illustrated guide. Both build profiles have zero external ELF imports and no declared runtime package requirements. The previous Common pin remains intact.
+
+[Measurements](COMPARISON.md) · [Recorded checks](../FORENSIC-AUDIT.json) · [Reproduction](VALIDATION.md)

@@ -1,59 +1,51 @@
 # Apparent Solar Clock
 
-**InfiltratorOS clock resource** · **Stable ID:** `solar` · **Module:** `Apparent Solar Clock.so`
+This InfiltratorOS clock estimates local apparent solar time from the supplied Unix microsecond timestamp and longitude. Solar noon is approximately when the Sun crosses the local meridian. The calculation uses the compact NOAA equation of time.
 
-Apparent solar time derived from compact NOAA/Meeus solar geometry with finite longitude.
+For example, at 12:00 UTC and 15° east the longitude adds one hour. If the seasonal correction is +4 minutes, the display reads `13:04 SOL`. Enabling seconds adds a two-digit seconds field. Vertical layout puts each field and the SOL suffix on separate lines.
 
-**Historical scope/accuracy:** Compact approximation, not an observational ephemeris.
+Supply a finite longitude between −180° and +180°, positive east. A missing location must be reported as unavailable. Zero is an explicit choice of Greenwich. Latitude, civil time zone and daylight saving do not adjust this reading. The model is an approximation.
 
-**Intended installation:** `/System/Resources/Clocks/Apparent Solar Clock.so` (case-sensitive)
+[Illustrated guide](docs/GUIDE.pdf) · [Model and limits](docs/MODEL.md) · [Comparison with 1.0.12](docs/COMPARISON.md) · [Releases](https://github.com/Infiltrator-Projects/Clock-Solar/releases)
 
-The clock owns both its notation and next-visible-tick scheduling. Its output needs valid geographic coordinates; missing/invalid coordinates are unavailable, not an implicit Greenwich location. Elapsed-duration calculations in Common do not provide a fallback absolute clock-face implementation.
+## Integration
 
-## Status
+| Property | Value |
+| --- | --- |
+| Stable ID | `solar` |
+| Interface | Common clock provider v1, two C entry points |
+| Installed module | `/System/Resources/Clocks/Apparent Solar Clock.so` |
+| Installed manual | `/System/Resources/Documentation/Clock-Solar.pdf` |
 
-**Independent source, native installation and releases.** This repository contains the implementation of `solar`, the supporting code it needs, a one-provider `Makefile` and focused regression fixtures. The initial extraction was based on Common 1.19.78; current builds link the authoritative Common submodule pinned by the Makefile.
+The C++20 provider controls the notation and schedules the next visible change. It has no imported symbols, shared library dependencies or runtime package requirements. It uses no network connection or locale files. A compatible application loads the module.
 
-Run `make` to produce `build/Apparent Solar Clock.so` and `make check` to run this provider's checks. The pinned Common submodule is required. Independent releases now provide a portable amd64 Debian package, a lightweight hardware-native network installer; GitHub supplies the automatic tag source ZIP. The original Common source is retained.
+## Build and test
 
-See [source provenance and build details](SOURCE.md), [source manifest](SOURCE-MANIFEST.json) and [recorded validation](VALIDATION-RESULTS.json).
+Use Linux, a matching GCC and G++ toolchain with C++20 and LTO, GNU Make, Bash, Git, binutils and Debian build tools. The unchanged Common 1.19.98 submodule supplies the ABI, static archive and shared build tools. Initialise it manually or allow `make` to fetch it.
 
-## Documentation
+```sh
+git submodule update --init --depth 1 -- common
+make -j4
+make -j4 audit-authorities
+make -j4 sanitise
+```
 
-- [Model and evidence](docs/MODEL.md)
-- [Architecture and ownership](docs/ARCHITECTURE.md)
-- [Validation requirements](docs/VALIDATION.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Documentation index](docs/README.md)
-
-## Existing authoritative sources
-
-- [Libraries/Common temporal sources](https://github.com/Infiltrator-Projects/Libraries/tree/main/resources/temporal)
-- [Current canonical build catalogue](https://github.com/Infiltrator-Projects/Libraries/blob/main/resources/temporal/Makefile)
-- [Calendar chronology and clock models](https://github.com/Infiltrator-Projects/Calendar/blob/main/docs/MODELS.md)
-- [Historical fidelity audit](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_HISTORICAL_FIDELITY.md)
-- [Temporal discovery and executable provider ABI](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_PROVIDERS.md)
-
-## Independent forensic audit
-
-See [audit findings](docs/FORENSIC-AUDIT.md) for corrections, numerical-model limits and unresolved authority disagreements. A successful build is not a historical-accuracy certificate.
+The default target builds `build/Apparent Solar Clock.so`. Both `make check` and `make verify` exercise the 164 original fixtures and the independent daily comparisons. The audit adds a full Gregorian cycle, year transitions and timestamp limits. See [validation](docs/VALIDATION.md) and [results](VALIDATION-RESULTS.json).
 
 ## Release and installation
 
-Run `make release` to qualify and create exactly two uploaded assets in `dist/`: a portable amd64 `.deb` and a text-only `-native-installer.run`. Linux releases are built and installed by GitHub Actions before publication.
+In a clean committed checkout, `make release` needs an empty `dist/` directory. It creates two release assets, a portable amd64 Debian package and a text-only network installer. GitHub supplies the tag source archive separately. The release workflow builds, installs and removes the packages in an isolated root before publication.
 
-Run the downloaded `.run --profile aggressive` as an ordinary user. It provisions missing build prerequisites, compiles for the local CPU with `-O3`, LTO and measured two-pass PGO, checks the final module, then installs a native Debian package through sudo. InfiltratorOS invokes `--profile aggressive --system-package-mode` from its serialized installation worker. `--build-only --output DIRECTORY` qualifies a native package without installing it.
+To build and install for the current CPU, run the downloaded installer as an ordinary user.
 
-Each package owns only this provider and its passive documentation. Its `Replaces` declaration transfers this module from `infiltrator-calendar-resources` on existing machines; other modules and Common source remain intact. Native package versions use `+native1` so a same-version generic package does not replace a local optimized build. See [packaging details](docs/PACKAGING.md).
+```sh
+bash clock-solar-1.0.13-native-installer.run --profile aggressive
+```
 
-## Two installed files
+The installer can provision missing build tools. It verifies both pinned source revisions, builds with `-O3`, LTO and two-pass profile feedback, checks the package and installs it with sudo. Add `--build-only --output DIRECTORY` to keep a checked package without installing it. The InfiltratorOS installation worker uses `--profile aggressive --system-package-mode`.
 
-This clock installs one .so in /System/Resources/Clocks/ and one illustrated
-public PDF in /System/Resources/Documentation/Clock-Solar.pdf.
-Engineering documentation is GitHub-only and native provenance is in dpkg.
+The package takes over its own module from `infiltrator-calendar-resources` using `Replaces`. The native version has the `+native1` suffix. Only the two files above are installed. The illustrated manual uses [GUIDE.json](docs/GUIDE.json) and the pinned Common renderer, with the diagram added after rendering. See [packaging](docs/PACKAGING.md).
 
-The native RUN downloads the exact provider commit and pinned Common submodule, verifies their identities and builds locally. No source or binary payload is embedded.
+## Engineering records
 
-## User manual
-
-The installed PDF is generated from [docs/GUIDE.json](docs/GUIDE.json) using the pinned Common renderer.
+[Documentation](docs/README.md) · [Source history](SOURCE.md) · [Manifest](SOURCE-MANIFEST.json) · [Forensic review](docs/FORENSIC-AUDIT.md) · [GPL-3.0-or-later](LICENSE)

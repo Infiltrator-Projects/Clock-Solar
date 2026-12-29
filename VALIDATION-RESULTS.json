@@ -1,35 +1,172 @@
 {
-  "source_revision": "8d60662114e3052380f6f88ad3cacd9732ae7131",
-  "source_version": "1.19.78",
-  "date": "2026-10-27",
-  "platform": "Linux-6.18.55-x86_64-with-glibc2.39",
-  "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0",
-  "independent_source_build": true,
-  "strict_c11_warnings_as_errors": true,
-  "common_checkout_or_archive_required_by_build": false,
-  "comparison": {
-    "repository": "Clock-Solar",
-    "compared_observations": 608,
-    "retained_fixtures": 84,
-    "exports": [
-      "infiltratr_temporal_clock_provider_v1",
-      "infiltratr_temporal_resource_metadata_v1"
-    ],
-    "abi_identical": true,
-    "behaviour_identical": true
-  },
-  "original_module_suites_against_copied_binaries": [
-    {
-      "suite": "test-calendars",
-      "exit": 0,
-      "passed_tests": 6
-    },
-    {
-      "suite": "test-clocks",
-      "exit": 0,
-      "passed_tests": 16
+  "repository": "Clock-Solar",
+  "id": "solar",
+  "name": "Apparent Solar Clock",
+  "kind": "clock",
+  "version": "1.0.13",
+  "base_commit": "71d414af69ca32457f36dfa4aca2673f961c0927",
+  "common": "d86d4861c71677421f9e2ce2eb9899d02f3164ed",
+  "host": "Debian 13 x86-64, GCC 14.2, virtualised Xeon Platinum 8573C",
+  "baseline_release_deb_sha256": "16f6a231f2261c793edee54127dba5717eb037f81660b118ba05ad48543d4eb7",
+  "reference_fixtures": 84,
+  "accuracy_fixtures": 80,
+  "fixture_failures": 0,
+  "model_checks": {
+    "format_cases": 930780,
+    "format_failures": 0,
+    "tick_cases": 465390,
+    "tick_failures": 0,
+    "additional_timer_scans": {
+      "new_year": {
+        "cases": 800,
+        "baseline_differences": 227,
+        "differences": 0
+      },
+      "upper_limit": {
+        "cases": 10,
+        "baseline_differences": 3,
+        "differences": 0
+      }
     }
+  },
+  "short_buffers_preserved": 368,
+  "thread_count": 8,
+  "concurrent_calls": 160000,
+  "asan_ubsan_daily_suite": "passed, leak detection disabled locally",
+  "module_imports": [],
+  "runtime_package_dependencies": [],
+  "installed_files": [
+    "/System/Resources/Clocks/Apparent Solar Clock.so",
+    "/System/Resources/Documentation/Clock-Solar.pdf"
   ],
-  "common_modified": false,
-  "limitation": "These checks qualify the source copy on the recorded Linux host. No new historical audit, cross-platform release, installer, package handover, or release artifact is claimed."
+  "benchmark": {
+    "cpu": 2,
+    "alternating_pairs": 9,
+    "warmup": 10000,
+    "calls_per_sample": 30000,
+    "statistic": "median ns per call, min and max recorded",
+    "profiles": {
+      "portable": {
+        "measurements": {
+          "1.0.12": {
+            "module_bytes": 14304,
+            "pdf_bytes": 4882,
+            "total_file_bytes": 19186,
+            "module_sha256": "744c85b035680b0dac5cbef23d38e076c6570b38c01488d22ec3ddfa4b4a7e54"
+          },
+          "1.0.13": {
+            "module_bytes": 13504,
+            "pdf_bytes": 5040,
+            "total_file_bytes": 18544,
+            "module_sha256": "91b7b94d1a5c49acece30280ec949c4931af4476cbaae63f3aef6d98d3d98c90"
+          }
+        },
+        "timing_ns": [
+          {
+            "case": "format-coarse",
+            "base_ns": 412.16,
+            "new_ns": 146.23,
+            "speedup": 2.82,
+            "base_min": 367.29,
+            "base_max": 628.54,
+            "new_min": 129.68,
+            "new_max": 186.43
+          },
+          {
+            "case": "format-fine",
+            "base_ns": 457.51,
+            "new_ns": 150.42,
+            "speedup": 3.04,
+            "base_min": 441.11,
+            "base_max": 511.95,
+            "new_min": 128.71,
+            "new_max": 174.45
+          },
+          {
+            "case": "timer-coarse",
+            "base_ns": 7926.97,
+            "new_ns": 346.91,
+            "speedup": 22.85,
+            "base_min": 6715.6,
+            "base_max": 8682.18,
+            "new_min": 330.5,
+            "new_max": 556.62
+          },
+          {
+            "case": "timer-fine",
+            "base_ns": 6874.64,
+            "new_ns": 189.0,
+            "speedup": 36.37,
+            "base_min": 5885.68,
+            "base_max": 7952.1,
+            "new_min": 174.43,
+            "new_max": 320.28
+          }
+        ]
+      },
+      "aggressive": {
+        "measurements": {
+          "1.0.12": {
+            "module_bytes": 18400,
+            "pdf_bytes": 4882,
+            "total_file_bytes": 23282,
+            "module_sha256": "f9c95439f9caba9d0dccd9d7b52adc3f07593461b4469a50ba7245669c18004e"
+          },
+          "1.0.13": {
+            "module_bytes": 13504,
+            "pdf_bytes": 5040,
+            "total_file_bytes": 18544,
+            "module_sha256": "b9dcaf3686542a45dcdf4a5ee9a0c8d7f5a559c0668ee993642b4f0a530983ae"
+          }
+        },
+        "timing_ns": [
+          {
+            "case": "format-coarse",
+            "base_ns": 471.91,
+            "new_ns": 153.84,
+            "speedup": 3.07,
+            "base_min": 430.16,
+            "base_max": 774.43,
+            "new_min": 136.31,
+            "new_max": 188.95
+          },
+          {
+            "case": "format-fine",
+            "base_ns": 515.32,
+            "new_ns": 152.18,
+            "speedup": 3.39,
+            "base_min": 488.55,
+            "base_max": 579.51,
+            "new_min": 132.78,
+            "new_max": 189.2
+          },
+          {
+            "case": "timer-coarse",
+            "base_ns": 7163.34,
+            "new_ns": 346.02,
+            "speedup": 20.7,
+            "base_min": 6681.36,
+            "base_max": 9925.32,
+            "new_min": 311.23,
+            "new_max": 390.8
+          },
+          {
+            "case": "timer-fine",
+            "base_ns": 6353.07,
+            "new_ns": 231.33,
+            "speedup": 27.46,
+            "base_min": 5532.29,
+            "base_max": 7329.64,
+            "new_min": 182.96,
+            "new_max": 338.76
+          }
+        ]
+      }
+    }
+  },
+  "limitations": [
+    "Linux x86-64 module and package tests only",
+    "No live desktop test",
+    "Formula agreement only. No observational error bound."
+  ]
 }

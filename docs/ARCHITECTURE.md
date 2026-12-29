@@ -1,32 +1,16 @@
-# Apparent Solar Clock — architecture and source boundaries
+# Provider architecture
 
-## Current source ownership
+A compatible application discovers `solar` through the existing Common v1 interface. It supplies the instant, display settings and context on each call. Missing providers are unavailable. The application must load the requested ID and honour failures.
 
-This repository now contains a local, independently buildable **copy** of provider `solar`. `src/provider.c` contains the selected native ABI adapter. The other files under `src/` contain only reached supporting implementation definitions; `include/` contains the required Common ABI headers and this provider's build configuration.
+| File | Responsibility |
+| --- | --- |
+| [provider.cpp](../src/provider.cpp) | C linkage, immutable metadata, callback table and argument checks |
+| [clock.hpp](../src/clock.hpp) | UTC calendar, equation of time and next change in the displayed second or minute |
+| [format.hpp](../src/format.hpp) | Bounded formatting in both layouts |
+| [exports.map](../exports.map) | Two public functions under `CLOCK_RESOURCE_1` |
 
-The original implementation, combined build and installed package remain in Common. Nothing is deleted from Common, and no current package ownership is changed.
+The module exposes `infiltratr_temporal_resource_metadata_v1` and `infiltratr_temporal_clock_provider_v1`. It stores no mutable state. Rendering and scheduling use the same [model](MODEL.md) and perform no heap allocation. Recalculate after a change to longitude, precision or the system clock.
 
-## Copied shared code
+The formatter verifies capacity including the terminating zero before writing. The optional length counts bytes preceding that zero. Invalid pointers required by the interface, non-finite coordinates and short buffers fail without changing caller output. Longitude is required. Latitude is a finite placeholder and has no effect on the model.
 
-Required shared helpers are copied locally, including arithmetic, date coordinates, localization or ICU bridging where this provider uses them. Multiple provider repositories intentionally contain their own copies of these helpers. Combined implementation files were selected and reduced to this provider's reachable operations and data; unrelated executable provider implementations are excluded.
-
-Public ABI declarations preserve compatibility with existing consumers. Private selector numeric values are retained where needed, while the other private selectors are removed. No other provider is registered or exported by this module.
-
-## Native resource contract
-
-- **Stable identity:** `solar`, kind `clock`, canonical name `Apparent Solar Clock`.
-- **Metadata entry:** `infiltratr_temporal_resource_metadata_v1`.
-- **Executable entry:** `infiltratr_temporal_clock_provider_v1`.
-- **Canonical file:** `Apparent Solar Clock.so`.
-- **Native directory:** `/System/Resources/Clocks`.
-- **Consumers:** Common's validated loader, used by Calendar, Files, System Settings and other compatible clients.
-- **Failure boundaries:** a missing or invalid provider is unavailable; it must not be replaced by a different provider or alter canonical instants.
-- **Trust boundary:** native module code executes in the loading process and is intended for trusted installed resources.
-
-## Build and packaging
-
-The local `Makefile` builds one canonically named shared object directly from this repository, with hidden helper symbols and only the two versioned native entry points exported. It requires no Common checkout, Common archive, sibling resource repository or source download.
-
-The existing Common resource package continues to own the installed path. An independent installer, package handover, release workflow and published release are separate work. This source copy does not claim those steps are complete.
-
-See [provenance](../SOURCE.md), [file manifest](../SOURCE-MANIFEST.json), [model](MODEL.md) and [validation](VALIDATION.md).
+The static Common archive is built from the pinned submodule. Only the provider's two C functions are visible outside the module. The native test executable uses the public loader and also checks the callback table directly. Its reference calculation lives entirely under `tests/`.
