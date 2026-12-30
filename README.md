@@ -4,6 +4,7 @@ A sundial follows the apparent Sun. The difference from a uniform mean Sun is th
 
 The InfiltratorOS clock resource `solar` implements the rules in the [Apparent Solar Clock manual](docs/GUIDE.pdf). The PDF includes the historical convention, calculations, numerical limits, worked examples, vocabulary, public interface, reconstruction procedure, tests and sources.
 
+- [History, cultural use, regional variants and annotated sources](docs/HISTORY.md) · also in the [manual](docs/GUIDE.pdf#page=13) from page 13
 - [Source history](SOURCE.md)
 
 ## Build and verify
