@@ -1,3 +1,5 @@
+> Historical record from an earlier revision. Its test paths, dependencies and results belong to that revision. See the [current reference and test scope](reference/COVERAGE.md).
+
 # Review of Apparent Solar Clock 1.0.12
 
 The [original README](https://github.com/Infiltrator-Projects/Clock-Solar/blob/71d414af69ca32457f36dfa4aca2673f961c0927/README.md), [C source](https://github.com/Infiltrator-Projects/Clock-Solar/blob/71d414af69ca32457f36dfa4aca2673f961c0927/src/provider.c), [prior audit](https://github.com/Infiltrator-Projects/Clock-Solar/blob/71d414af69ca32457f36dfa4aca2673f961c0927/FORENSIC-AUDIT.json) and published portable package establish the baseline. The release keeps the interface, the installed file names and the original regression data.

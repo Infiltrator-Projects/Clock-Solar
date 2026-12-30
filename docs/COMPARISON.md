@@ -1,3 +1,5 @@
+> These timings describe a prior release. For the current workload see the [benchmark procedure](reference/REBUILD.md).
+
 # Apparent Solar Clock from C to C++20
 
 Both versions passed the display comparison. The rewrite resolved 230 targeted timer discrepancies. The timer compares numeric fields and handles the year boundary explicitly. The module no longer imports libm or libc. See the [forensic review](FORENSIC-AUDIT.md).
