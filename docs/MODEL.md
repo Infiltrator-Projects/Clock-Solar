@@ -1,6 +1,6 @@
 # Apparent Solar Clock · model
 
-[Complete reference](reference/README.md) · [Rebuild and test](reference/REBUILD.md) · [Coverage register](reference/COVERAGE.md)
+[Reference manual, reconstruction and verification (PDF)](GUIDE.pdf)
 
 A sundial follows the apparent Sun. The difference from a uniform mean Sun is the equation of time. Axial tilt and orbital eccentricity produce a changing rate, so a longitude shift alone cannot reproduce the dial.
 
