@@ -7,7 +7,6 @@
   "model": "The clock adds four minutes per degree east, subtracts four per degree west and applies the NOAA fractional-year correction.",
   "limits": "Longitude must be within 180 degrees of Greenwich. Latitude, time zone and daylight saving have no effect. Solar time here is approximate.",
   "sources": [
-    "NOAA Global Monitoring Laboratory, General Solar Position Calculations",
     "Clock-Solar, docs/MODEL.md"
   ]
 }
