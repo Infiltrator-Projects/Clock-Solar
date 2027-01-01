@@ -31,8 +31,8 @@
   ],
   "runtime_dependencies": [],
   "installed_files": [
-    "/System/Resources/Clocks/Apparent Solar Clock.so",
-    "/System/Resources/Documentation/Clock-Solar.pdf"
+    "/System/Libraries/Clocks/Apparent Solar.so",
+    "/System/Resources/Manuals/Clocks/Apparent Solar.pdf"
   ],
   "source_origin": "8d60662114e3052380f6f88ad3cacd9732ae7131"
 }

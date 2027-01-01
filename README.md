@@ -23,3 +23,7 @@ The portable resource is `build/Apparent Solar Clock.so`. Use `make deb` in a cl
 ## Model boundary
 
 Latitude is immaterial to meridian time. The solar disc need not be visible for a result. This compact expression omits a full ephemeris, Earth orientation and local observing conditions.
+
+## Installed files
+
+The portable and native packages install `/System/Libraries/Clocks/Apparent Solar.so` and `/System/Resources/Manuals/Clocks/Apparent Solar.pdf`. The package identifier remains `clock-solar`.
